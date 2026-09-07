@@ -73,6 +73,72 @@ Trained YOLO and SSD models in PyTorch on 1,000+ annotated images and deployed t
 
 ## 📦 Featured Projects
 
+### 🧭 [Gloway](https://github.com/bjd273/gloway) — Personalized, Conversational Turn-by-Turn Navigation
+
+> Google and Apple optimize routes for the crowd. Gloway bets the route should be optimized for *you* — a navigator that learns your preferences and gets its reward signal from what you actually drove versus what it suggested. Now open source.
+
+<details>
+<summary><b>🔍 Click to expand full breakdown</b></summary>
+
+<br>
+
+**The Problem:** Turn-by-turn navigation has converged on one-size-fits-all routing — fastest or shortest, full stop. It doesn't know you hate left turns, always take the river road on Sundays, or would trade two minutes for a scenic detour. Capturing that takes more than a routing engine; it takes a system that talks to you and learns from the gap between what it suggested and what you actually did.
+
+**The Solution:** A full-stack, self-hosted navigation platform: a FastAPI backend brokering real routing (Valhalla), real place data (OpenStreetMap + Overture), and an LLM conversation layer (Gemini), paired with a React + MapLibre frontend rendering the map, a live "glowing" route, and a heading-up driving view — all aimed at an RL-personalized router.
+
+#### 🏗️ Architecture Highlights
+
+- **Preference-driven routing** — A multi-strategy candidate sweep queries Valhalla with different costing profiles and ranks the results; a supervised route scorer is wired into `POST /route` and takes over from Valhalla's default ordering once a user has ≥30 completed trips.
+- **Conversational trip loop** — A short pre-trip question, an in-drive voice WebSocket, and a post-trip debrief, all backed by an `LLMClient` abstraction (Gemini today, swappable). Without an API key, these features degrade gracefully instead of breaking.
+- **Reward from real driving, not clicks** — A signal-processing pipeline compares the live GPS trace against the suggested route and writes a reward value per trip — the raw material for the RL personalization loop.
+- **RL groundwork already built** — A GNN road-graph encoder (GATv2), a Gym environment, reward fusion, and preference embeddings are implemented and tested, with the roadmap explicit about what's shipped versus what's still pipeline-only.
+- **Two clean abstraction seams** — `MapDataSource` (OSM / Overture / hybrid) and `LLMClient` (Gemini today) mean the routing data source and the AI provider can each be swapped without touching the rest of the system.
+
+#### ⚙️ Tech
+
+`FastAPI` · `Python` · `PostgreSQL/PostGIS` · `SQLAlchemy` + `Alembic` · `Valhalla` (routing) · `OpenStreetMap` + `Overture Maps` · `Gemini` · `React` · `MapLibre GL` · `Zustand` · `Docker Compose`
+
+#### 📊 Scale
+
+**~23,500 lines** of Python and TypeScript across **147 files** — routing/ranking engine, LLM conversation + voice layer, RL/GNN pipeline, and a full live-navigation frontend.
+
+</details>
+
+---
+
+### 🎡 [Portfolio](https://bjd273.github.io/Portfolio/) — Interactive Control Systems & Vehicle Dynamics Simulations
+
+> Graduate control-systems and vehicle-dynamics coursework ported from MATLAB/Simulink into live, in-browser simulations — no screenshots, no canned animations.
+
+<details>
+<summary><b>🔍 Click to expand full breakdown</b></summary>
+
+<br>
+
+**The Problem:** A static portfolio site or a PDF of coursework doesn't do justice to control theory and vehicle dynamics work — the whole point of the math is *how the system behaves over time*. I wanted a way to show that behavior directly, running live, rather than describing it.
+
+**The Solution:** A home page built around a 3D sphere of project cards, rendered on a plain 2D canvas — no WebGL library, no frameworks, no build step. Every card runs its project's actual simulation continuously in the background; selecting a card rotates it to face the viewer and opens its write-up. Only front-facing cards are rendered and stepped, so the cost stays flat no matter how many projects are on the sphere.
+
+#### 📦 The seven simulations
+
+All ported from real MATLAB/Simulink coursework, each solving and rendering its own physics or control problem live:
+
+- **Double Pendulum** — Euler–Lagrange equations of motion for two coupled rods, integrated with a 4th-order Runge–Kutta solver. Two pendulums run identical equations from starting angles 0.05° apart, enough to make them diverge completely within seconds — chaos, visualized.
+- **Robot Navigation** — A 41×41 grid where each move can slip sideways with a probability that depends on the previous move. The optimal policy is solved by backward induction over the full state space, then verified live by continuous Monte Carlo rollouts.
+- **Adaptive Cruise Control** — A PID spacing controller proven against every vehicle within ±7% mass and ±30% drag of nominal, driven by the real recorded lead-vehicle speed trace from the original test.
+- **14-DOF Vehicle Model** — A car corners on its actual Magic Formula tire curve — real mass, inertia, and geometry pulled from the reference model — until the front tires visibly run out of grip.
+- **Active Suspension** — A quarter-car LQR compensator with its Riccati equation solved and verified live in-browser, trading ride comfort for control on a single dial.
+- **Aircraft Pitch Control** — A lightly-damped short-period pitch response tracking a real ±15°/s command through a real ±20° elevator limit, held by LQR with integral action.
+- **Solar Racing Vehicle** — A 255 kg solar racer's launch, genuinely traction-limited before it becomes power-limited, integrated live from rest rather than estimated from a single terminal value.
+
+#### ⚙️ Tech
+
+`Plain HTML/CSS/JavaScript` · `Canvas 2D` (custom 3D projection, rotation, depth-sorting, hit-testing) · `Numerical methods` (RK4 integration, backward induction, Riccati/LQR solvers, Magic Formula tire model)
+
+</details>
+
+---
+
 ### 🏫 [Robotics Class Portal](https://themissioncontrol.vercel.app/) — Full-Stack Classroom Management Platform
 
 > **Three apps in one** — a public-facing site, student portal, and teacher admin hub — all powered by Google Sheets as the database.
@@ -140,39 +206,6 @@ Trained YOLO and SSD models in PyTorch on 1,000+ annotated images and deployed t
 #### 📊 Scale
 
 **~5,000 lines of TypeScript** across **18 files** — 14 page-level components, Supabase client library, scroll animation system, and routing layer.
-
-</details>
-
----
-
-### 🎡 [Portfolio](https://bjd273.github.io/Portfolio/) — Interactive Control Systems & Vehicle Dynamics Simulations
-
-> Graduate control-systems and vehicle-dynamics coursework ported from MATLAB/Simulink into live, in-browser simulations — no screenshots, no canned animations.
-
-<details>
-<summary><b>🔍 Click to expand full breakdown</b></summary>
-
-<br>
-
-**The Problem:** A static portfolio site or a PDF of coursework doesn't do justice to control theory and vehicle dynamics work — the whole point of the math is *how the system behaves over time*. I wanted a way to show that behavior directly, running live, rather than describing it.
-
-**The Solution:** A home page built around a 3D sphere of project cards, rendered on a plain 2D canvas — no WebGL library, no frameworks, no build step. Every card runs its project's actual simulation continuously in the background; selecting a card rotates it to face the viewer and opens its write-up. Only front-facing cards are rendered and stepped, so the cost stays flat no matter how many projects are on the sphere.
-
-#### 📦 The seven simulations
-
-All ported from real MATLAB/Simulink coursework, each solving and rendering its own physics or control problem live:
-
-- **Double Pendulum** — Euler–Lagrange equations of motion for two coupled rods, integrated with a 4th-order Runge–Kutta solver. Two pendulums run identical equations from starting angles 0.05° apart, enough to make them diverge completely within seconds — chaos, visualized.
-- **Robot Navigation** — A 41×41 grid where each move can slip sideways with a probability that depends on the previous move. The optimal policy is solved by backward induction over the full state space, then verified live by continuous Monte Carlo rollouts.
-- **Adaptive Cruise Control** — A PID spacing controller proven against every vehicle within ±7% mass and ±30% drag of nominal, driven by the real recorded lead-vehicle speed trace from the original test.
-- **14-DOF Vehicle Model** — A car corners on its actual Magic Formula tire curve — real mass, inertia, and geometry pulled from the reference model — until the front tires visibly run out of grip.
-- **Active Suspension** — A quarter-car LQR compensator with its Riccati equation solved and verified live in-browser, trading ride comfort for control on a single dial.
-- **Aircraft Pitch Control** — A lightly-damped short-period pitch response tracking a real ±15°/s command through a real ±20° elevator limit, held by LQR with integral action.
-- **Solar Racing Vehicle** — A 255 kg solar racer's launch, genuinely traction-limited before it becomes power-limited, integrated live from rest rather than estimated from a single terminal value.
-
-#### ⚙️ Tech
-
-`Plain HTML/CSS/JavaScript` · `Canvas 2D` (custom 3D projection, rotation, depth-sorting, hit-testing) · `Numerical methods` (RK4 integration, backward induction, Riccati/LQR solvers, Magic Formula tire model)
 
 </details>
 
