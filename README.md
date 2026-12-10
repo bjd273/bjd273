@@ -12,7 +12,7 @@
 
 ---
 
-Mechanical engineer with a Master's from UT Dallas, focused on **control systems, vehicle dynamics, and autonomous driving**. I've designed an electronic stability controller that cut brake-system weight by **4 kg**, built cost-based path-planning algorithms in **ROS2** for autonomous navigation, and led cross-functional teams from modeling and simulation through real-world validation. Currently teaching robotics and controls at the high-school level while building toward my next role accelerating autonomous vehicle development.
+I'm a mechanical engineer (M.S., UT Dallas) who makes vehicles smarter by getting the **dynamics, control, and planning** right, then proving it. My work runs from an **electronic stability controller** that cut **4 kg** of brake-system weight to a **thesis comparing five path planners on 2,500 costmaps** in ROS2 and CARLA, and from simulations you can test yourself in the browser to software people actually use: an early-stage navigation app for new drivers and a class portal for a high-school robotics course. I teach robotics and controls, and I'm looking to help accelerate autonomous vehicle development.
 
 ## 🛠️ Skills
 
@@ -73,6 +73,37 @@ Trained YOLO and SSD models in PyTorch on 1,000+ annotated images and deployed t
 
 ## 📦 Featured Projects
 
+### 🧠 [Path Planning Thesis](https://bjd273.github.io/Portfolio/projects/thesis.html) — Comparative Study of Cost-Based Path Planning for Autonomous Vehicles
+
+> Which path planner should an autonomous vehicle use? Five planners, one shared costmap representation, 2,500 recorded driving scenes, six metrics — and no universal winner. M.S. thesis, UT Dallas, May 2025.
+
+<details>
+<summary><b>🔍 Click to expand full breakdown</b></summary>
+
+<br>
+
+**The Problem:** Open-source driving stacks use costmaps to let a planner trade safety against efficiency, yet the cost-based planners had never been lined up against each other for autonomous driving. Existing studies compare one or two algorithms, a single environment, or a single vehicle type, which makes it hard to say which planner to trust on which road.
+
+**The Solution:** A like-for-like comparison. 2,500 costmaps were recorded in CARLA 0.9.13 with NOVA's Navigator (ROS 2) stack, each with a fixed start and goal, so every planner solved exactly the same problem. Dijkstra, ARA*, dynamic programming (value iteration), TRRT*, and a U-Net trained on dynamic-programming paths were compared on path cost, length, smoothness, computation time, memory, and success rate, then re-run on 2× and 3× larger maps to test scaling.
+
+#### 🏗️ Highlights
+
+- **Dynamic programming finds the cheapest paths** — about a third below Dijkstra's cost and the highest success rate (96%), but at ~4 s per plan it is roughly 100× slower than the rest.
+- **Dijkstra and ARA\* are the dependable defaults** — smooth paths, mid-pack cost, 0.04–0.05 s per plan.
+- **TRRT\* is the fastest at normal map size** (0.023 s) with negligible memory, but its paths are the roughest and its time grows quickly on larger maps.
+- **The U-Net imitates well but costs memory** — 95% success, yet the longest and costliest paths and the heaviest memory use.
+- **The answer is a fit, not a winner** — the thesis ends with a guide to which planner suits which situation.
+
+#### ⚙️ Tech
+
+`CARLA 0.9.13` · `ROS 2 (Navigator)` · `Python` · `U-Net` · `Matplotlib` · `psutil`
+
+The [project page](https://bjd273.github.io/Portfolio/projects/thesis.html) has an interactive metric explorer, the thesis figures, and a PDF of the thesis.
+
+</details>
+
+---
+
 ### 🧭 [Gloway](https://github.com/bjd273/gloway) — Personalized, Conversational Turn-by-Turn Navigation
 
 > Google and Apple optimize routes for the crowd. Gloway bets the route should be optimized for *you* — a navigator that learns your preferences and gets its reward signal from what you actually drove versus what it suggested. Now open source.
@@ -130,6 +161,10 @@ All ported from real MATLAB/Simulink coursework, each solving and rendering its 
 - **Active Suspension** — A quarter-car LQR compensator with its Riccati equation solved and verified live in-browser, trading ride comfort for control on a single dial.
 - **Aircraft Pitch Control** — A lightly-damped short-period pitch response tracking a real ±15°/s command through a real ±20° elevator limit, held by LQR with integral action.
 - **Solar Racing Vehicle** — A 255 kg solar racer's launch, genuinely traction-limited before it becomes power-limited, integrated live from rest rather than estimated from a single terminal value.
+
+#### 🌐 Beyond the simulations
+
+The sphere now carries eleven cards, ranked from most to least advanced: the thesis above sits first, and the deployed projects below (Gloway, the class portal, Restore Ministries) open in a new tab alongside the simulations.
 
 #### ⚙️ Tech
 
